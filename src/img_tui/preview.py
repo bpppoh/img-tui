@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def launch_native_preview(path: Path) -> str:
-    """Open an image in the OS native full-resolution viewer without touching terminal stdio."""
+    """Open an image or video in the OS native full-resolution viewer without touching terminal stdio."""
     if not path.exists():
         raise FileNotFoundError(f"File not found: {path}")
 
@@ -39,4 +39,24 @@ def launch_native_preview(path: Path) -> str:
         subprocess.Popen(["xdg-open", str(path)], **spawn_kwargs)
         return "xdg-open"
 
-    raise RuntimeError("No native image viewer found (xdg-open unavailable)")
+    raise RuntimeError("No native media viewer found (xdg-open unavailable)")
+
+
+def launch_native_compare(original: Path, compressed: Path) -> str:
+    """Open original and compressed files together in QuickLook (flip with Left/Right on macOS)."""
+    for p in (original, compressed):
+        if not p.exists():
+            raise FileNotFoundError(f"File not found: {p}")
+
+    spawn_kwargs = {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "start_new_session": True,
+    }
+
+    if sys.platform == "darwin" and shutil.which("qlmanage"):
+        subprocess.Popen(["qlmanage", "-p", str(original), str(compressed)], **spawn_kwargs)
+        return "QuickLook compare"
+
+    return launch_native_preview(compressed)

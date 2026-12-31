@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "img-tui"
-version = "1.0.0"
-description = "Offline keyboard-first image compression TUI inspired by ytd-tui and iLoveIMG."
+version = "1.1.0"
+description = "Offline keyboard-first image and video compression TUI inspired by ytd-tui and iLoveIMG."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

@@ -13,7 +13,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\([A-Za-z0-9]")
 
 
@@ -234,7 +233,7 @@ def test_tui_pty_thai_path_options_help_no_double_minus_and_ctrl_c(tmp_path: Pat
         # Load Thai path via '/' using bracketed paste
         os.write(master_fd, b"/")
         _read_until_text(master_fd, "Esc to cancel", timeout=4.0)
-        payload = f"\x1b[200~{thai_img}\x1b[201~\r".encode("utf-8")
+        payload = f"\x1b[200~{thai_img}\x1b[201~\r".encode()
         os.write(master_fd, payload)
         loaded = _read_until_text(master_fd, "Loaded 1 new image", timeout=4.0)
         assert "Loaded 1 new image" in loaded
@@ -331,7 +330,7 @@ def test_tui_pty_direct_cockpit_and_pathbar_multi_file_drag_drop(tmp_path: Path)
         assert raw_stream.count(b"\x1b[?2004h") >= 2
 
         # 1. Direct Cockpit drop (no '/' pressed): unquoted space-separated + Thai spaces
-        drop1 = f"\x1b[200~{img1} {img2}\x1b[201~".encode("utf-8")
+        drop1 = f"\x1b[200~{img1} {img2}\x1b[201~".encode()
         os.write(master_fd, drop1)
         scr1 = _read_until_text(master_fd, "Loaded 2 new image(s) from 2 paths.", timeout=4.0)
         assert "Loaded 2 new image(s) from 2 paths." in scr1
@@ -339,7 +338,7 @@ def test_tui_pty_direct_cockpit_and_pathbar_multi_file_drag_drop(tmp_path: Path)
 
         # 2. Direct Cockpit drop: quoted + backslash-escaped Thai path
         esc4 = str(img4).replace(" ", "\\ ")
-        drop2 = f"\x1b[200~'{img3}' {esc4}\x1b[201~".encode("utf-8")
+        drop2 = f"\x1b[200~'{img3}' {esc4}\x1b[201~".encode()
         os.write(master_fd, drop2)
         scr2 = _read_until_text(master_fd, "4 of 4", timeout=4.0)
         assert "4 of 4" in scr2
@@ -349,7 +348,7 @@ def test_tui_pty_direct_cockpit_and_pathbar_multi_file_drag_drop(tmp_path: Path)
         # 3. '/' path bar: newline-separated (CRLF + LF) pasted paths
         os.write(master_fd, b"/")
         _read_until_text(master_fd, "Esc to cancel", timeout=4.0)
-        drop3 = f"\x1b[200~{img5}\r\n{img6}\n\x1b[201~\r".encode("utf-8")
+        drop3 = f"\x1b[200~{img5}\r\n{img6}\n\x1b[201~\r".encode()
         os.write(master_fd, drop3)
         scr3 = _read_until_text(master_fd, "6 of 6", timeout=4.0)
         assert "6 of 6" in scr3
@@ -390,7 +389,7 @@ def test_tui_pty_chunked_bracketed_paste_and_mode_selector_drop(tmp_path: Path) 
         _read_until_text(master_fd, "Balanced", timeout=5.0)
 
         # Drop onto mode selector -> preloads without polluting mode filter query
-        os.write(master_fd, f"\x1b[200~{img1} {img2}\x1b[201~".encode("utf-8"))
+        os.write(master_fd, f"\x1b[200~{img1} {img2}\x1b[201~".encode())
         preloaded = _read_until_text(master_fd, "ready: 2 image(s) preloaded", timeout=4.0)
         assert "ready: 2 image(s) preloaded" in preloaded
 
@@ -402,9 +401,9 @@ def test_tui_pty_chunked_bracketed_paste_and_mode_selector_drop(tmp_path: Path) 
         # Split CSI 200~ prefix AND pause 70ms mid-paste across PTY chunks
         os.write(master_fd, b"\x1b[")
         time.sleep(0.008)
-        os.write(master_fd, f"200~{img1} ".encode("utf-8"))
+        os.write(master_fd, f"200~{img1} ".encode())
         time.sleep(0.070)
-        os.write(master_fd, f"{img3}\x1b[201~".encode("utf-8"))
+        os.write(master_fd, f"{img3}\x1b[201~".encode())
         scr1 = _read_until_text(master_fd, "3 of 3", timeout=4.0)
         assert "3 of 3" in scr1
         os.write(master_fd, b"j")
